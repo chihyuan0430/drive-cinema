@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DriveCinema — Google 雲端私人劇院</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <!-- Landing / Login View -->
+  <div id="login-view" class="login-view hidden">
+    <div class="login-backdrop"></div>
+    <header class="login-header">
+      <div class="brand-logo">DRIVECINEMA</div>
+      <button id="btn-open-setup-top" class="btn btn-ghost">⚙️ Google 憑證設定說明</button>
+    </header>
+    <main class="login-hero">
+      <span class="pill-badge">私人雲端影音劇院</span>
+      <h1>把你的 Google 雲端硬碟<br />變成專屬 <span class="accent-text">Netflix 劇院</span></h1>
+      <p class="login-desc">
+        拖曳上傳影片、一鍵調整雲端隱私權限、替私密資料夾加上密碼鎖，
+        所有影片直接線上分段串流播放，檔案完全保留在你自己的 Google 雲端硬碟。
+      </p>
+      <div class="login-actions">
+        <button id="btn-google-login" class="btn btn-primary btn-lg">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M21.35 11.1h-9.17v2.73h6.51c-.33 3.81-3.5 5.44-6.5 5.44C8.36 19.27 5 16.25 5 12c0-4.1 3.2-7.27 7.2-7.27 3.09 0 4.9 1.97 4.9 1.97L19 4.72S16.56 2 12.1 2C6.42 2 2.03 6.8 2.03 12c0 5.05 4.13 10 10.22 10 5.35 0 9.25-3.67 9.25-9.09 0-1.15-.15-1.81-.15-1.81z"/></svg>
+          登入 Google 雲端硬碟
+        </button>
+        <button id="btn-demo-login" class="btn btn-glass btn-lg">
+          ▶ 立即體驗展示模式（免設定）
+        </button>
+      </div>
+      <p id="login-config-hint" class="login-hint hidden">
+        尚未設定 Google OAuth 憑證 — 可先點「體驗展示模式」試用介面，或點右上角查看 3 分鐘設定教學。
+      </p>
+      <div class="feature-grid">
+        <div class="feature-card">
+          <div class="feature-icon">🎬</div>
+          <h3>劇院級線上播放</h3>
+          <p>支援分段串流秒拖進度條、倍速切換、記憶上次觀看進度，並可切換 Google 原生轉碼播放器。</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🔐</div>
+          <h3>雙重隱私防護</h3>
+          <p>同時支援 Google 雲端分享權限控管，以及網頁端獨立加密密碼鎖，私密資料夾絕不外洩。</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">⬆️</div>
+          <h3>拖曳極速上傳</h3>
+          <p>將電腦裡的影片直接拖進網頁即可上傳，採用 Google Drive 續傳機制並即時顯示進度條。</p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Main App View -->
+  <div id="app-view" class="app-view hidden">
+    <nav id="navbar" class="navbar">
+      <div class="nav-left">
+        <div id="nav-logo" class="brand-logo clickable">DRIVECINEMA</div>
+        <div class="nav-links">
+          <button id="nav-home" class="nav-link active">劇院首頁</button>
+          <button id="nav-folders" class="nav-link">資料夾管理</button>
+        </div>
+      </div>
+      <div class="nav-right">
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input id="search-input" type="text" placeholder="搜尋資料夾或影片..." autocomplete="off" />
+        </div>
+        <button id="btn-new-folder" class="btn btn-primary btn-sm">＋ 新增資料夾</button>
+        <button id="btn-relock-all" class="btn btn-warning btn-sm hidden" title="立即重新鎖定所有已解鎖的私密資料夾">🔒 一鍵上鎖</button>
+        <div class="user-menu">
+          <span id="mode-badge" class="mode-badge">DEMO</span>
+          <span id="user-name" class="user-name"></span>
+          <button id="btn-logout" class="btn btn-ghost btn-sm">登出</button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Hero Banner (Home) -->
+    <section id="hero-section" class="hero-section">
+      <div id="hero-bg" class="hero-bg"></div>
+      <div class="hero-gradient"></div>
+      <div class="hero-content">
+        <div class="hero-tags">
+          <span class="pill-badge">精選劇院</span>
+          <span id="hero-meta" class="hero-meta">HD 串流</span>
+        </div>
+        <h1 id="hero-title" class="hero-title">載入中...</h1>
+        <p id="hero-desc" class="hero-desc">歡迎回到你的私人 Google 雲端劇院。</p>
+        <div class="hero-actions">
+          <button id="hero-play-btn" class="btn btn-white btn-lg">▶ 立即播放</button>
+          <button id="hero-upload-btn" class="btn btn-glass btn-lg">⬆ 上傳影片</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Content Container -->
+    <main class="main-container">
+      <!-- Home View Sections -->
+      <div id="home-sections">
+        <section id="continue-section" class="shelf hidden">
+          <div class="shelf-header">
+            <h2>繼續觀看</h2>
+          </div>
+          <div id="continue-grid" class="video-grid"></div>
+        </section>
+
+        <section class="shelf">
+          <div class="shelf-header space-header">
+            <div class="shelf-header-left">
+              <h2>我的資料夾</h2>
+              <div class="space-tabs" id="space-tabs">
+                <button class="space-tab active" data-space="all">全部</button>
+                <button class="space-tab" data-space="appDataFolder">👻 隱形保險庫（Drive App 看不到）</button>
+                <button class="space-tab" data-space="drive">☁️ 一般雲端硬碟</button>
+              </div>
+            </div>
+            <button id="btn-new-folder-inline" class="btn btn-ghost btn-sm">＋ 建立新資料夾</button>
+          </div>
+          <div id="folders-grid" class="folders-grid"></div>
+        </section>
+
+        <section class="shelf">
+          <div class="shelf-header">
+            <h2>最近影片</h2>
+            <span class="muted-text">（已上鎖的私密資料夾影片會自動隱藏）</span>
+          </div>
+          <div id="recent-videos-grid" class="video-grid"></div>
+        </section>
+      </div>
+
+      <!-- Folder Detail View -->
+      <div id="folder-detail-view" class="folder-detail hidden">
+        <div class="folder-toolbar">
+          <div class="folder-title-group">
+            <button id="btn-back-home" class="btn btn-ghost btn-sm">← 返回首頁</button>
+            <h2 id="current-folder-name">資料夾名稱</h2>
+            <span id="current-folder-privacy-badge" class="badge"></span>
+            <span id="current-folder-lock-badge" class="badge"></span>
+          </div>
+          <div class="folder-actions">
+            <label class="btn btn-primary btn-sm upload-btn-label">
+              ⬆ 上傳影片
+              <input id="file-upload-input" type="file" accept="video/*" multiple hidden />
+            </label>
+            <button id="btn-folder-privacy" class="btn btn-glass btn-sm">🛡️ 隱私與密碼鎖</button>
+            <button id="btn-folder-relock" class="btn btn-warning btn-sm hidden">🔒 立即上鎖</button>
+            <button id="btn-folder-delete" class="btn btn-danger-ghost btn-sm">🗑️ 刪除資料夾</button>
+          </div>
+        </div>
+
+        <!-- Inline Dropzone -->
+        <div id="inline-dropzone" class="inline-dropzone">
+          <div class="dropzone-inner">
+            <span class="dropzone-icon">🎬</span>
+            <div>
+              <strong>直接將影片拖曳到這裡上傳</strong>
+              <p>支援 MP4、WebM、MOV、MKV 等格式，可一次選擇多個檔案</p>
+            </div>
+          </div>
+        </div>
+
+        <div id="folder-videos-grid" class="video-grid"></div>
+        <div id="folder-empty-state" class="empty-state hidden">
+          <div class="empty-icon">🎞️</div>
+          <h3>這個資料夾還沒有影片</h3>
+          <p>把電腦裡的影片拖進來，或點上方「上傳影片」按鈕即可立即開始線上播放。</p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Full-Window Drag Overlay -->
+  <div id="drag-overlay" class="drag-overlay hidden">
+    <div class="drag-overlay-box">
+      <div class="drag-icon">⬆️</div>
+      <h2>放開滑鼠即可上傳影片</h2>
+      <p id="drag-target-hint">將上傳至目前選取的資料夾</p>
+    </div>
+  </div>
+
+  <!-- Floating Upload Queue Drawer -->
+  <div id="upload-drawer" class="upload-drawer hidden">
+    <div class="upload-drawer-header">
+      <span>上傳進度</span>
+      <button id="btn-close-upload-drawer" class="icon-btn">✕</button>
+    </div>
+    <div id="upload-list" class="upload-list"></div>
+  </div>
+
+  <!-- Modal: Create Folder -->
+  <div id="modal-create-folder" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>建立新資料夾</h3>
+        <button class="icon-btn modal-close" data-close="modal-create-folder">✕</button>
+      </div>
+      <form id="form-create-folder" class="modal-body">
+        <div class="form-group">
+          <label for="new-folder-name">資料夾名稱</label>
+          <input id="new-folder-name" type="text" placeholder="例如：私人電影庫、家庭出遊影片" required />
+        </div>
+        <div class="form-group">
+          <label>存放空間（是否在 Google 雲端硬碟 App 隱藏）</label>
+          <div class="radio-cards">
+            <label class="radio-card">
+              <input type="radio" name="newFolderSpace" value="appDataFolder" checked />
+              <div>
+                <strong>👻 隱形保險庫（推薦）</strong>
+                <span>Google 雲端硬碟 App 與網頁完全看不到，只能從本網頁登入觀看</span>
+              </div>
+            </label>
+            <label class="radio-card">
+              <input type="radio" name="newFolderSpace" value="drive" />
+              <div>
+                <strong>☁️ 一般 Google 雲端硬碟</strong>
+                <span>會顯示在 Google 雲端硬碟裡，可開啟分享連結給親友</span>
+              </div>
+            </label>
+          </div>
+        </div>
+        <div id="new-folder-privacy-group" class="form-group hidden">
+          <label>Google 雲端隱私設定</label>
+          <div class="radio-cards">
+            <label class="radio-card">
+              <input type="radio" name="newFolderPrivacy" value="private" checked />
+              <div>
+                <strong>🔒 僅限自己（私人）</strong>
+                <span>只有你的 Google 帳號可以存取</span>
+              </div>
+            </label>
+            <label class="radio-card">
+              <input type="radio" name="newFolderPrivacy" value="link" />
+              <div>
+                <strong>🔗 知道連結的人可看</strong>
+                <span>可分享連結給親友線上觀看</span>
+              </div>
+            </label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="checkbox-row">
+            <input id="new-folder-enable-pin" type="checkbox" />
+            <span>🛡️ 同時設定「網頁私密密碼鎖」（開啟前需輸入密碼）</span>
+          </label>
+        </div>
+        <div id="new-folder-pin-fields" class="pin-fields hidden">
+          <div class="form-group">
+            <label for="new-folder-pin">設定密碼（至少 4 碼）</label>
+            <input id="new-folder-pin" type="password" placeholder="輸入私密密碼" minlength="4" />
+          </div>
+          <div class="form-group">
+            <label for="new-folder-pin-hint">密碼提示（選填）</label>
+            <input id="new-folder-pin-hint" type="text" placeholder="例如：生日後四碼" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost modal-close" data-close="modal-create-folder">取消</button>
+          <button type="submit" class="btn btn-primary">建立資料夾</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Unlock Private Folder -->
+  <div id="modal-unlock" class="modal-backdrop hidden">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h3>🔐 解鎖私密資料夾</h3>
+        <button class="icon-btn modal-close" data-close="modal-unlock">✕</button>
+      </div>
+      <form id="form-unlock" class="modal-body">
+        <p class="unlock-folder-label">請輸入 <strong id="unlock-folder-name"></strong> 的密碼：</p>
+        <p id="unlock-pin-hint" class="muted-text hidden"></p>
+        <div class="form-group">
+          <input id="unlock-pin-input" type="password" class="pin-input-large" placeholder="輸入密碼" autocomplete="off" required />
+        </div>
+        <p id="unlock-error" class="error-text hidden"></p>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost modal-close" data-close="modal-unlock">取消</button>
+          <button type="submit" class="btn btn-primary">解鎖進入</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Folder Privacy & Lock Settings -->
+  <div id="modal-privacy" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>🛡️ 隱私與密碼鎖 — <span id="privacy-folder-name"></span></h3>
+        <button class="icon-btn modal-close" data-close="modal-privacy">✕</button>
+      </div>
+      <div class="modal-tabs">
+        <button class="tab-btn active" data-tab="tab-drive-privacy">Google 雲端權限</button>
+        <button class="tab-btn" data-tab="tab-pin-lock">網頁密碼鎖</button>
+      </div>
+      <div class="modal-body">
+        <!-- Tab 1: Google Drive Privacy -->
+        <div id="tab-drive-privacy" class="tab-pane active">
+          <div id="hidden-vault-privacy-notice" class="status-banner locked hidden">
+            👻 此資料夾位於「隱形保險庫（appDataFolder）」：Google 雲端硬碟 App 與外部分享完全看不到，只有透過本網頁登入你的 Google 帳號才能存取。
+          </div>
+          <div id="drive-privacy-controls">
+            <div class="form-group">
+            <label>存取權限等級</label>
+            <div class="radio-cards">
+              <label class="radio-card" id="privacy-opt-private">
+                <input type="radio" name="privacyMode" value="private" />
+                <div>
+                  <strong>🔒 僅限自己 / 受邀者</strong>
+                  <span>關閉公開連結，只有你與下方名單可存取</span>
+                </div>
+              </label>
+              <label class="radio-card" id="privacy-opt-link">
+                <input type="radio" name="privacyMode" value="link" />
+                <div>
+                  <strong>🔗 知道連結的任何人皆可檢視</strong>
+                  <span>開啟 Google 雲端公開檢視連結</span>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <div id="share-link-box" class="share-link-box hidden">
+            <input id="share-link-input" type="text" readonly />
+            <button id="btn-copy-link" type="button" class="btn btn-glass btn-sm">複製連結</button>
+          </div>
+
+          <div class="divider"></div>
+          <div class="form-group">
+            <label>分享給特定 Gmail 帳號</label>
+            <div class="inline-form">
+              <input id="share-email-input" type="email" placeholder="輸入對方 Gmail..." />
+              <select id="share-role-select">
+                <option value="reader">檢視者</option>
+                <option value="writer">編輯者</option>
+              </select>
+              <button id="btn-add-share" type="button" class="btn btn-primary btn-sm">邀請</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>目前有權限的對象</label>
+            <div id="permissions-list" class="permissions-list"></div>
+          </div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Web PIN Lock -->
+        <div id="tab-pin-lock" class="tab-pane hidden">
+          <p class="muted-text" style="margin-bottom: 14px;">
+            網頁密碼鎖會使用 PBKDF2-SHA256 加密儲存在本機，上鎖後此資料夾內的影片不會出現在首頁，開啟資料夾前也必須先輸入密碼。
+          </p>
+          <div id="pin-status-banner" class="status-banner"></div>
+          <form id="form-pin-lock">
+            <div id="current-pin-group" class="form-group hidden">
+              <label for="lock-current-pin">目前的密碼（修改或解除鎖定時必填）</label>
+              <input id="lock-current-pin" type="password" placeholder="輸入目前密碼" />
+            </div>
+            <div class="form-group">
+              <label for="lock-new-pin">新密碼（至少 4 碼；留空並按解除鎖定即可移除密碼）</label>
+              <input id="lock-new-pin" type="password" placeholder="輸入新密碼" />
+            </div>
+            <div class="form-group">
+              <label for="lock-pin-hint">密碼提示（選填）</label>
+              <input id="lock-pin-hint" type="text" placeholder="例如：常用四位數" />
+            </div>
+            <p id="lock-form-error" class="error-text hidden"></p>
+            <div class="modal-footer">
+              <button id="btn-remove-pin" type="button" class="btn btn-danger-ghost hidden">解除密碼鎖</button>
+              <button type="submit" class="btn btn-primary">儲存密碼鎖</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Theater Video Player -->
+  <div id="modal-player" class="player-modal hidden">
+    <div class="player-topbar">
+      <div class="player-title-wrap">
+        <button id="btn-close-player" class="btn btn-glass btn-sm">← 返回</button>
+        <h3 id="player-title">影片名稱</h3>
+      </div>
+      <div class="player-controls-top">
+        <div class="mode-switch">
+          <button id="btn-mode-stream" class="mode-switch-btn active">🎬 自訂劇院串流</button>
+          <button id="btn-mode-embed" class="mode-switch-btn">📺 Google 原生播放器</button>
+        </div>
+        <button id="btn-delete-video" class="btn btn-danger-ghost btn-sm" title="移至垃圾桶">🗑️</button>
+      </div>
+    </div>
+    <div class="player-stage">
+      <div id="html5-player-wrap" class="html5-player-wrap">
+        <video id="video-element" controls playsinline preload="metadata"></video>
+        <div class="theater-bar">
+          <div class="theater-bar-left">
+            <button id="btn-skip-back" class="btn btn-ghost btn-sm">↺ -10秒</button>
+            <button id="btn-skip-fwd" class="btn btn-ghost btn-sm">+10秒 ↻</button>
+            <span id="resume-notice" class="resume-notice hidden"></span>
+          </div>
+          <div class="theater-bar-right">
+            <label class="speed-label">倍速
+              <select id="speed-select">
+                <option value="0.75">0.75x</option>
+                <option value="1" selected>1.0x</option>
+                <option value="1.25">1.25x</option>
+                <option value="1.5">1.5x</option>
+                <option value="2">2.0x</option>
+              </select>
+            </label>
+            <button id="btn-pip" class="btn btn-ghost btn-sm">子母畫面</button>
+          </div>
+        </div>
+      </div>
+      <iframe id="embed-player-frame" class="embed-player-frame hidden" allow="autoplay; fullscreen" allowfullscreen></iframe>
+    </div>
+  </div>
+
+  <!-- Modal: Google OAuth Setup Wizard -->
+  <div id="modal-setup" class="modal-backdrop hidden">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <h3>⚙️ 連接你自己的 Google 雲端硬碟（3 分鐘設定）</h3>
+        <button class="icon-btn modal-close" data-close="modal-setup">✕</button>
+      </div>
+      <div class="modal-body setup-steps">
+        <ol>
+          <li>前往 <a href="https://console.cloud.google.com/apis/library/drive.googleapis.com" target="_blank" rel="noopener">Google Cloud Console</a>，建立專案並啟用 <strong>Google Drive API</strong>。</li>
+          <li>在左側 <strong>OAuth 同意畫面</strong> 選擇「外部 (External)」，並於「測試使用者」加入你自己的 Gmail 帳號（免費，不需審查）。</li>
+          <li>前往 <strong>憑證 → 建立憑證 → OAuth 用戶端 ID</strong>，應用程式類型選「網頁應用程式」，並在「已授權的重新導向 URI」填入：
+            <div class="copy-code-row">
+              <code id="setup-redirect-uri">http://localhost:8000/auth/callback</code>
+              <button id="btn-copy-redirect" type="button" class="btn btn-glass btn-sm">複製</button>
+            </div>
+          </li>
+          <li>將取得的 <code>Client ID</code> 與 <code>Client Secret</code> 填入專案目錄的 <code>.env</code> 檔案中，重新啟動伺服器即可登入！</li>
+        </ol>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary modal-close" data-close="modal-setup">我知道了</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
